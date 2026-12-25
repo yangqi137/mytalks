@@ -1,0 +1,676 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------------------------------------------------------------------------
+%  关联拓扑 —— 2026 年度项目汇报
+%  中文 Beamer 幻灯片，16:9；西文 Fira Sans，中文 Noto Sans CJK SC，数学 Fira Math
+% ---------------------------------------------------------------------------
+
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{xeCJK}
+\usetikzlibrary{calc,positioning,arrows.meta,decorations.markings}
+\graphicspath{{assets/}}
+
+\usefonttheme{professionalfonts}
+\setsansfont{FiraSans-Regular.otf}[
+  BoldFont=FiraSans-Bold.otf,
+  ItalicFont=FiraSans-Italic.otf,
+  BoldItalicFont=FiraSans-BoldItalic.otf
+]
+\setmathfont{FiraMath-Regular.otf}
+\setCJKmainfont{Noto Sans CJK SC}
+\setCJKsansfont{Noto Sans CJK SC}
+\setmonofont{FiraMono-Regular.otf}
+\urlstyle{same}
+\hypersetup{pdftitle={关联拓扑——2026 年度项目汇报},pdfauthor={戚扬}}
+
+\definecolor{paper}{HTML}{FCFAF6}
+\definecolor{ink}{HTML}{1F2A30}
+\definecolor{muted}{HTML}{65737A}
+\definecolor{teal}{HTML}{0C6B66}
+\definecolor{tealdark}{HTML}{073E3F}
+\definecolor{amber}{HTML}{D18A2E}
+\definecolor{coral}{HTML}{D65F4C}
+\definecolor{line}{HTML}{DAD4C8}
+\definecolor{mist}{HTML}{EAF2F0}
+\definecolor{sand}{HTML}{F4EDDF}
+\definecolor{white}{HTML}{FFFFFF}
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{alerted text}{fg=coral}
+\setbeamercolor{frametitle}{fg=ink,bg=paper}
+\setbeamercolor{footline}{fg=muted}
+\setbeamercolor{itemize item}{fg=teal}
+\setbeamercolor{itemize subitem}{fg=teal}
+\setbeamercolor{enumerate item}{fg=teal}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raise0.2ex\hbox{\color{teal}\tiny$\bullet$}}
+\setbeamertemplate{itemize subitem}{\raise0.2ex\hbox{\color{teal}\tiny$\circ$}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+
+% Fira has a tall x-height: a slightly tighter line spacing reads better.
+\linespread{1.02}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.24cm}%
+  {\fontsize{6.8}{8}\selectfont\color{teal}\MakeUppercase{\insertsectionhead}}\hfill{\fontsize{6.2}{7.3}\selectfont\color{muted}\papertagcontent}\par\vspace{0.05cm}
+  {\fontsize{20}{23}\selectfont\bfseries\insertframetitle\par}
+  \vspace{0.08cm}
+  {\color{line}\rule{\textwidth}{0.6pt}}%
+  \vspace{-0.42cm}%
+}
+
+\setbeamertemplate{footline}{%
+  \vspace{0.08cm}%
+  \hbox to \textwidth{\fontsize{6.5}{8}\selectfont\color{muted}关联拓扑 \quad·\quad 2026 年度项目汇报\hfill \insertframenumber\,/\,\inserttotalframenumber}%
+}
+
+\newcommand{\eyebrow}[1]{{\fontsize{7}{8.5}\selectfont\bfseries\color{teal}\MakeUppercase{#1}}}
+\newcommand{\papernote}[1]{{\fontsize{7}{8.5}\selectfont\color{muted}#1}}
+\newcommand{\lead}[1]{%
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=0pt,left=0.24cm,right=0.24cm,top=0.10cm,bottom=0.10cm,colback=mist,colframe=mist,borderline west={1.2pt}{0pt}{teal}]
+    \fontsize{9.4}{12.4}\selectfont #1
+  \end{tcolorbox}%
+}
+\newtcolorbox{panel}[1][]{%
+  enhanced,boxrule=0pt,arc=1pt,colback=white,colframe=white,
+  left=0.22cm,right=0.22cm,top=0.13cm,bottom=0.13cm,
+  borderline west={0.9pt}{0pt}{teal},#1
+}
+\newtcolorbox{plainpanel}[1][]{%
+  enhanced,boxrule=0.5pt,arc=1pt,colback=white,colframe=line,
+  left=0.22cm,right=0.22cm,top=0.13cm,bottom=0.13cm,#1
+}
+\newcommand{\pill}[2][teal!8]{%
+  \tikz[baseline=(t.base)]\node[rounded corners=2pt,fill=#1,text=teal,inner sep=3pt,font=\fontsize{7}{8}\selectfont\bfseries] (t) {#2};%
+}
+\newcommand{\source}[1]{\par\vspace{0.10cm}{\fontsize{7}{8.5}\selectfont\color{muted}#1}}
+\newcommand{\code}[1]{{\ttfamily #1}}
+
+
+\newcommand{\workitem}[5]{%
+  \noindent{\fontsize{11}{13}\selectfont\bfseries\color{teal}#1}\hspace{0.33cm}%
+  {\fontsize{13.2}{16}\selectfont\bfseries #2}\par\vspace{0.01cm}%
+  {\leftskip=0.93cm\fontsize{7.4}{9.4}\selectfont\color{muted} #3\par}%
+  \if\relax\detokenize{#4}\relax\else
+    {\leftskip=0.93cm\fontsize{7.1}{9.2}\selectfont\textbf{\color{teal}指标 #4：}\color{ink}#5\par}%
+  \fi
+  \vspace{0.18cm}%
+}
+
+\newcommand{\papertagcontent}{}
+\newcommand{\papertag}[1]{\gdef\papertagcontent{#1}}
+
+\begin{document}
+
+% ===========================================================================
+%  TITLE
+% ===========================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  % dark left panel
+  \fill[tealdark] (current page.north west) rectangle ([xshift=5.35cm]current page.south west);
+  \fill[coral] ([xshift=5.35cm]current page.north west) rectangle ([xshift=5.39cm]current page.south west);
+
+  % a sparse, imperfect triangular lattice: topology in real matter
+  \foreach \i in {0,...,6}{
+    \foreach \j in {0,...,13}{
+      \pgfmathtruncatemacro{\k}{mod(\i*7+\j*5,17)}
+      \pgfmathsetmacro{\xx}{0.42+0.64*\i+0.32*mod(\j,2)}
+      \pgfmathsetmacro{\yy}{0.95+0.54*\j}
+      \ifnum\k<2
+        \fill[coral,opacity=0.90] ([xshift=\xx cm,yshift=-\yy cm]current page.north west) circle (1.15pt);
+      \else
+        \fill[white,opacity=0.15] ([xshift=\xx cm,yshift=-\yy cm]current page.north west) circle (1.05pt);
+      \fi
+    }
+  }
+
+  \node[anchor=north west,text=white,opacity=0.60,font=\fontsize{7.5}{9}\selectfont] at ([xshift=0.45cm,yshift=-0.26cm]current page.north west) {复旦大学};
+  \node[anchor=north west,text=white,font=\fontsize{43}{45}\selectfont\bfseries] at ([xshift=0.45cm,yshift=-0.88cm]current page.north west) {2026};
+  \node[anchor=south west,text=white,opacity=0.55,font=\fontsize{7}{9}\selectfont,align=left] at ([xshift=0.45cm,yshift=0.42cm]current page.south west) {不完美量子物质中的\\拓扑};
+
+  % right-hand title block
+  \node[anchor=north west,text width=9.35cm] at ([xshift=5.93cm,yshift=-0.62cm]current page.north west) {%
+    \eyebrow{年度项目汇报}\par\vspace{0.20cm}
+    {\fontsize{50}{54}\selectfont\bfseries 关联拓扑}\par\vspace{0.26cm}
+    {\fontsize{14.5}{19}\selectfont\color{muted} 面向真实量子材料\\[0.02cm]分类、诊断与实空间计算}\par
+  };
+  \node[anchor=south west,text width=8.45cm] at ([xshift=5.93cm,yshift=0.68cm]current page.south west) {%
+    {\fontsize{12}{14}\selectfont\bfseries 戚~扬}\ \ {\fontsize{9.5}{12}\selectfont\color{muted} 复旦大学物理学系}\par\vspace{0.06cm}
+    {\fontsize{7.8}{9.5}\selectfont\color{muted} 与 J.-H. Zhang、S. Srinivasan、Z. Bi、T. Yuan、X.-C. Wang 合作}\par\vspace{0.18cm}
+    {\fontsize{7.8}{9.5}\selectfont\color{muted} 2026 年 12 月}
+  };
+  \node[anchor=south east,inner sep=0pt] at ([xshift=-0.70cm,yshift=0.58cm]current page.south east) {\includegraphics[height=0.70cm]{fudan.pdf}};
+\end{tikzpicture}
+\end{frame}
+
+% ===========================================================================
+\section{01 · 研究总览}
+% ===========================================================================
+\begin{frame}[t]{四个工作}
+  \vspace{0.18cm}
+  \workitem{01}{平均对称性保护拓扑相中的保真度奇异关联函数}{Fidelity strange correlators for average symmetry-protected topological phases, \textit{Sci. Bull.} \textbf{71}, 688 (2026).}{6.2}{提出新的关联拓扑理论模型，提出识别关联拓扑物态的有效方法}
+  \workitem{02}{平均晶体对称性下拓扑超导体的分类：广义实空间构造}{Classification of topological superconductors with average crystalline symmetries through a generalized real-space construction, \textit{Phys. Rev. B} \textbf{114}, 014202 (2026).}{6.1}{发展关联拓扑体系分类的方法}
+  \workitem{03}{实空间中的自由费米子拓扑计算}{Computing free-fermion topology in real space, arXiv:2611.35937 (2026).}{}{}
+  \workitem{04}{量子多体系统的零空间引导自适应 bootstrap}{Nullspace-guided adaptive bootstrap of quantum many-body systems, arXiv:2609.25834 (2026).}{}{}
+\end{frame}
+
+% ===========================================================================
+\section{02 · 拓扑诊断}
+% ===========================================================================
+\papertag{J.-H. Zhang, Y. Qi, Z. Bi, \textit{Sci. Bull.} \textbf{71}, 688 (2026).}
+\begin{frame}[t]{用奇异关联函数探测 ASPT}
+  \lead{对干净的 SPT，奇异关联函数（strange correlator）通过体态波函数就能探测拓扑分类。我们想把它推广到平均对称性保护拓扑（ASPT）。}
+  \vspace{0.02cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.475\textwidth}
+      \begin{panel}
+        {\fontsize{8.7}{9.5}\selectfont\bfseries\color{teal} 干净 SPT：一个波函数}\par\vspace{0.05cm}
+        {\fontsize{9.2}{12.4}\selectfont
+        它只依赖体态波函数，并与平庸参考态比较：
+        \[
+          C(r,r')=\frac{\langle\Psi|O(r)O(r')|\Psi_0\rangle}{\langle\Psi|\Psi_0\rangle}
+        \]
+        长程或幂律关联指示非平庸 SPT。}
+      \end{panel}
+    \end{column}
+    \begin{column}{.475\textwidth}
+      \begin{panel}[borderline west={0.9pt}{0pt}{coral}]
+        {\fontsize{8.7}{9.5}\selectfont\bfseries\color{coral} ASPT：一个密度矩阵}\par\vspace{0.05cm}
+        {\fontsize{9.2}{12.4}\selectfont
+        ASPT 不能只用一个波函数描述，而需要密度矩阵与保真度 fidelity：
+        \[
+          \rho=\sum_\alpha p_\alpha\,|\Psi_\alpha\rangle\langle\Psi_\alpha|
+        \]
+        严格对称性 $K$ 在每条轨迹中成立；平均对称性 $A$ 只在系综上成立。}
+      \end{panel}
+    \end{column}
+  \end{columns}
+\end{frame}
+\papertag{}
+
+
+\begin{frame}[t]{混合态的保真度诊断}
+  \lead{将波函数重叠换成保真度，就得到保真度奇异关联函数（fidelity strange correlator，FSC）。}
+  \vspace{0.04cm}
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=1pt,colback=white,colframe=line,left=0.28cm,right=0.28cm,top=0.03cm,bottom=0.03cm]
+    {\fontsize{8.2}{9.5}\selectfont\bfseries\color{teal} Uhlmann 保真度}\hfill{\fontsize{7.8}{9}\selectfont\color{muted} 纯态：$F(\rho_1,\rho_2)=|\langle\psi_1|\psi_2\rangle|$}\par\vspace{0.01cm}
+    \[
+      F(\rho_1,\rho_2)=\mathrm{Tr}\sqrt{\sqrt{\rho_1}\,\rho_2\,\sqrt{\rho_1}}
+    \]
+  \end{tcolorbox}
+  \vspace{0.04cm}
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=1pt,colback=white,colframe=line,left=0.28cm,right=0.28cm,top=0.03cm,bottom=0.03cm]
+    \[
+      C_F(r,r')=\frac{F\!\left(\rho,\ \phi(r)\phi(r')\,\rho_0\,\phi(r)\phi(r')\right)}{F(\rho,\rho_0)}
+    \]
+  \end{tcolorbox}
+  \vspace{0.04cm}
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=0pt,colback=mist,colframe=mist,left=0.20cm,right=0.20cm,top=0.08cm,bottom=0.08cm]
+    {\fontsize{9.3}{12}\selectfont
+    \textbf{长程或幂律}的 $C_F(r,r')$ 对应非平庸 ASPT；\textbf{指数衰减}对应平庸相。}
+  \end{tcolorbox}
+\end{frame}
+
+\begin{frame}[t]{附带的收获：二维统计模型}
+  \lead{在构造 FSC 时，我们还附带发现了一些有趣的奇异关联函数：它们可由二维统计模型描述。}
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.55\textwidth}
+      \begin{plainpanel}
+        \centering
+        \includegraphics[width=0.68\linewidth]{fsc-dw.png}
+      \end{plainpanel}
+      {\fontsize{7.0}{8.5}\selectfont\color{muted} 平均 $\mathbb{Z}_2$ 畴壁上的拓扑装饰。}
+    \end{column}
+    \begin{column}{.41\textwidth}
+      {\fontsize{8.8}{10}\selectfont\bfseries\color{teal} 附带结果}\par\vspace{0.06cm}
+      {\fontsize{9.0}{12.2}\selectfont
+      \begin{itemize}\itemsep4pt
+        \item \textbf{二维：} FSC 映射到二维统计模型——$O(n)$ 圈模型的 watermelon 关联函数。
+        \item \textbf{量子修正：} 畴壁上的拓扑装饰给出统计模型的量子修正，从而给出精确的标度指数（如稠密圈区玻色 $r^{-1}$、费米 $r^{-2/3}$）。
+        \item \textbf{一维基准：} 平均簇态给出 $C_{ZZ}(r,r')=1$ 的严格长程序。
+      \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{如何在含噪量子模拟器上测量 FSC}
+  \lead{随机测量结合 classical shadow，把保真度转化为快照关联——无需完整量子层析。}
+  \vspace{0.10cm}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      box/.style={draw=line,fill=white,rounded corners=2pt,align=center,inner sep=4pt,font=\fontsize{7.9}{10}\selectfont,minimum height=1.10cm,text width=3.05cm},
+      arr/.style={-{Latex[length=2.0mm,width=1.2mm]},draw=teal,line width=0.8pt}]
+    \node[box] (a) at (0,0) {\textbf{制备}\\ 混合态 $\rho$ 与匹配平庸态 $\rho_0$};
+    \node[box] (b) at (3.55,0) {\textbf{随机化}\\ 局域测量基，采集快照};
+    \node[box] (c) at (7.10,0) {\textbf{估计}\\ $F(\rho,\rho_0)$ 与两处算符插入};
+    \node[box] (d) at (10.65,0) {\textbf{提取}\\ 不同距离下的 $C_F(r,r')$};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.16cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      {\fontsize{8.9}{11}\selectfont\bfseries\color{teal} 合作方需要什么}\par\vspace{0.05cm}
+      {\fontsize{9.1}{12.2}\selectfont
+      具备单格点分辨、单格点随机控制与快照读出的 1D/2D 阵列。Rydberg 原子阵列与超导量子比特处理器是自然的选择。}
+    \end{column}
+    \begin{column}{.43\textwidth}
+      {\fontsize{8.9}{11}\selectfont\bfseries\color{teal} 现状}\par\vspace{0.05cm}
+      {\fontsize{9.1}{12.2}\selectfont
+      理论与具体测量方案已提出，尚未实验演示。预期成果：首次在体态中测量 ASPT 的 FSC。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{03 · 拓扑分类}
+\papertag{S. Srinivasan, J.-H. Zhang, Y. Qi, Z. Bi, \textit{Phys. Rev. B} \textbf{114}, 014202 (2026).}
+\begin{frame}[t]{当晶体对称性只剩统计意义}
+  \lead{真实晶体存在局域应变与缺陷；点群可以整体成立，却在局部失效。}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.72cm,y=0.72cm]
+        \foreach \i in {0,...,5}{\foreach \j in {0,...,5}{\fill[teal] (0.40*\i,0.40*\j) circle (1.15pt);}}
+        \draw[teal,line width=0.7pt] (0,1.0) -- (2.0,1.0);
+        \draw[teal,line width=0.7pt] (1.0,0) -- (1.0,2.0);
+        \node[text=teal,font=\fontsize{7}{8}\selectfont] at (1.0,-0.23) {严格镜面};
+        \node[text=muted,font=\fontsize{7}{8}\selectfont] at (1.0,2.30) {干净};
+        \begin{scope}[xshift=4.0cm]
+        \foreach \i in {0,...,5}{\foreach \j in {0,...,5}{
+          \pgfmathsetmacro{\dx}{0.035*sin(37*\i+23*\j)}
+          \pgfmathsetmacro{\dy}{0.035*cos(19*\i+31*\j)}
+          \fill[teal,opacity=0.75] ({0.40*\i+\dx},{0.40*\j+\dy}) circle (1.15pt);
+        }}
+        \draw[teal,line width=0.7pt,dashed] (0,1.0) -- (2.0,1.0);
+        \draw[teal,line width=0.7pt,dashed] (1.0,0) -- (1.0,2.0);
+        \node[text=teal,font=\fontsize{7}{8}\selectfont] at (1.0,-0.23) {平均镜面};
+        \node[text=muted,font=\fontsize{7}{8}\selectfont] at (1.0,2.30) {无序};
+        \end{scope}
+      \end{tikzpicture}\par\vspace{0.06cm}
+      {\fontsize{7.8}{9.5}\selectfont\color{muted} 费米子宇称 $\mathbb{Z}_2^f$ 仍严格成立。}\par
+    \end{column}
+    \begin{column}{.51\textwidth}
+      {\fontsize{9.3}{12.6}\selectfont
+      \begin{itemize}\itemsep4pt
+        \item \textbf{严格：}分类要求每个格点都满足点群。
+        \item \textbf{平均：}点群只在无序或退相干系综上恢复。
+        \item \textbf{问题：}无序能否开启干净极限禁止的相？
+      \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+  \vspace{0.14cm}
+  {\fontsize{8.3}{10.2}\selectfont\color{muted} \textbf{ACSPT}（平均晶体对称性保护拓扑）：点群只在平均意义下成立的晶体 SPT。}
+\end{frame}
+\papertag{}
+
+
+\begin{frame}[t]{面向平均对称性的块构造}
+  \lead{把晶体分解成胞腔，在胞腔上装饰 ASPT，再满足一致性条件——不局限于能带理论。}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.86]
+        \fill[mist] (0,0) rectangle (4,4);
+        \foreach \x in {1,3}{\draw[amber,line width=4.5pt,opacity=0.80] (\x,0) -- (\x,4);}
+        \foreach \y in {1,3}{\draw[amber,line width=4.5pt,opacity=0.80] (0,\y) -- (4,\y);}
+        \foreach \x in {0,2}{\foreach \y in {0,2}{\draw[line,line width=0.45pt] (\x,\y) rectangle ++(2,2);}}
+        \foreach \x in {1,3}{\foreach \y in {1,3}{\fill[coral] (\x,\y) circle (4.2pt);}}
+        \foreach \x/\y/\t in {2.1/1.35/{$\sigma$},0.50/0.55/{$\tau$},1.0/1.0/{$\mu$},3.0/3.0/{$\mu$}}{
+          \node[fill=white,inner sep=1.2pt,text=ink,font=\fontsize{9}{10}\selectfont] at (\x,\y) {\t};
+        }
+      \end{tikzpicture}\par\vspace{-0.04cm}
+      {\fontsize{7.4}{9}\selectfont\color{muted} 二维胞腔 $\sigma$、一维胞腔 $\tau$、零维胞腔 $\mu$。}\par
+    \end{column}
+    \begin{column}{.48\textwidth}
+      {\fontsize{9.0}{12.1}\selectfont
+      \begin{enumerate}\itemsep2pt
+        \item \textbf{胞腔分解：}每个胞腔继承一个有效的在位对称性。
+        \item \textbf{装饰：}在每个胞腔上放置 ASPT，例如在镜面上放 Majorana 链。
+        \item \textbf{一致性：}推广的无障碍条件与气泡等价关系。
+        \item \textbf{输出：}分类，包括内禀相。
+      \end{enumerate}
+      }
+      \vspace{0.08cm}
+      {\fontsize{7.8}{9.5}\selectfont\color{muted} 并用广义谱序列独立验证。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{平均对称性拓展了分类版图}
+  \lead{我们分类了全部 17 个二维壁纸群和全部 32 个三维点群，覆盖无自旋与自旋-1/2 费米子，以及干净、退相干、无序三种情形。}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.43\textwidth}
+      \begin{panel}[colback=mist,borderline west={0.9pt}{0pt}{teal}]
+        \centering
+        {\fontsize{28}{31}\selectfont\bfseries\color{teal}17 + 32}\par
+        {\fontsize{8.4}{10.5}\selectfont 二维壁纸群 + 三维点群，已完成分类}\par\vspace{0.10cm}
+        {\fontsize{8.4}{10.5}\selectfont 出现内禀 ACSPT 的群：}\ {\fontsize{15}{18}\selectfont\bfseries\color{coral}10/17 \quad 29/32}\par
+        {\fontsize{7.0}{8.6}\selectfont\color{muted} 自旋-1/2，无序情形}\par
+      \end{panel}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      {\fontsize{9.5}{12.5}\selectfont\bfseries\color{teal} 两种机制}\par\vspace{0.06cm}
+      {\fontsize{9.2}{12.3}\selectfont
+      \begin{itemize}\itemsep3pt
+        \item \textbf{约束放宽：}某些在干净极限中被禁止的装饰，只剩平均对称性时变得允许。
+        \item \textbf{胞腔承载内禀相：}二维或一维块上的内禀 ASPT 可以组装成晶体。
+      \end{itemize}
+      }
+      \vspace{0.06cm}
+      {\fontsize{8.7}{11}\selectfont\color{muted} 有些相得以保留，有些区分消失，还出现了由无序开启的新相。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{平均晶体拓扑能预言什么}
+  \lead{无序不只是敌人：它会让某些区分消失，也能开启干净极限中不存在的相。}
+  \vspace{0.14cm}
+  \begin{panel}
+    \pill[teal!10]{鲁棒性}\quad {\fontsize{9.4}{12.2}\selectfont 平均对称性仍能保护特定的边界结构。}
+  \end{panel}
+  \vspace{0.10cm}
+  \begin{panel}
+    \pill[coral!12]{新相}\quad {\fontsize{9.4}{12.2}\selectfont 内禀 ACSPT 需要无序或退相干。}
+  \end{panel}
+  \vspace{0.10cm}
+  \begin{panel}
+    \pill[amber!15]{候选平台}\quad {\fontsize{9.4}{12.2}\selectfont 无序超导体；含噪量子模拟器。}
+  \end{panel}
+  \vspace{0.14cm}
+  {\fontsize{9.2}{12}\selectfont\textbf{\color{teal}下一步：}构造显式格点模型、寻找实验信号，并与实验组共同设计。}
+\end{frame}
+
+
+\papertag{S. Srinivasan, J.-H. Zhang, Y. Qi, Z. Bi, \textit{Phys. Rev. B} \textbf{114}, 014202 (2026).}
+
+\begin{frame}[t]{表 I：二维空间群分类}
+  \vspace{0.10cm}
+  \centering
+  {\fontsize{8.2}{10}\selectfont\color{muted} 17 个二维壁纸群；蓝色条目表示存在内禀 ASPT。}\par\vspace{0.06cm}
+  \includegraphics[width=12.0cm]{table1-classification.png}
+\end{frame}
+
+\begin{frame}[t]{表 II：32 个点群分类（1/2）}
+  \vspace{0.10cm}
+  \centering
+  {\fontsize{8.2}{10}\selectfont\color{muted} 32 个三维点群；蓝色条目表示存在内禀 ASPT。}\par\vspace{0.06cm}
+  \includegraphics[width=12.6cm]{table2-classification-1.png}
+\end{frame}
+
+\begin{frame}[t]{表 II：32 个点群分类（2/2）}
+  \vspace{0.10cm}
+  \centering
+  {\fontsize{8.2}{10}\selectfont\color{muted} 续表；蓝色条目表示存在内禀 ASPT。}\par\vspace{0.06cm}
+  \includegraphics[width=12.6cm]{table2-classification-2.png}
+\end{frame}
+\papertag{}
+
+\section{04 · 实空间计算}
+\papertag{T. Yuan, Y. Qi, arXiv:2611.35937 (2026).}
+\begin{frame}[t]{自由费米子高阶拓扑不变量的完整计算方法}
+  \lead{点群对称性保护的拓扑相有完整的拓扑分类；但 symmetry index 等方法只给出其中一部分。}
+  \vspace{0.14cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.47\textwidth}
+      \begin{plainpanel}[borderline west={0.9pt}{0pt}{coral}]
+        {\fontsize{8.8}{10}\selectfont\bfseries\color{coral} 过去的限制}\par\vspace{0.06cm}
+        {\fontsize{9.6}{12.6}\selectfont symmetry index（对称性指标）等方法只能给出部分拓扑信息，无法区分全部拓扑类。}
+      \end{plainpanel}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \begin{plainpanel}
+        {\fontsize{8.8}{10}\selectfont\bfseries\color{teal} 本工作}\par\vspace{0.06cm}
+        {\fontsize{9.6}{12.6}\selectfont 对给定的点群对称性数据与实空间哈密顿量，计算完整的高阶拓扑不变量：K 群分类与拓扑类。}
+      \end{plainpanel}
+    \end{column}
+  \end{columns}
+  \vspace{0.18cm}
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=0pt,colback=sand,colframe=sand,left=0.22cm,right=0.22cm,top=0.12cm,bottom=0.12cm]
+    {\fontsize{9.4}{12.3}\selectfont\textbf{顺带也能解决：}无需平移对称性，可直接用于磁性、无序、非周期材料的实空间拓扑计算。}
+  \end{tcolorbox}
+  \vspace{0.12cm}
+  {\fontsize{8.5}{10.5}\selectfont\color{muted} 对象：有能隙的自由费米子（含 BdG）哈密顿量。}
+\end{frame}
+\papertag{}
+
+
+\begin{frame}[t]{把拓扑约化为有限零维问题}
+  \lead{中心保留实空间紧束缚 $H$，向外构造实空间 Dirac 哈密顿量；在有限半径截断后，拓扑类由对称性分解读出。}
+  \vspace{0.02cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.53\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.87]
+        % background disk
+        \shade[inner color=white, outer color=teal!16] (0,0) circle (2.05);
+        \draw[teal!22, line width=0.35pt] (0,0) circle (1.20);
+        % radial arrows: real-space Dirac mass grows outward
+        \foreach \ang in {0,30,...,330}{
+          \draw[-{Latex[length=1.25mm,width=0.85mm]}, teal!70, opacity=0.55, line width=0.45pt] (\ang:1.18) -- (\ang:1.86);
+        }
+        % finite radius boundary
+        \draw[teal!70, dashed, line width=0.55pt] (0,0) circle (2.05);
+        \node[fill=white, inner sep=1.2pt, text=teal, font=\fontsize{6.8}{7.6}\selectfont] at (52:2.05) {$r=R$};
+        % Dirac matrices along x and y axes
+        \node[fill=white, inner sep=1pt, text=teal!80!black, font=\fontsize{7.2}{8.0}\selectfont] at (1.63,0) {$\Gamma_1$};
+        \node[fill=white, inner sep=1pt, text=teal!80!black, font=\fontsize{7.2}{8.0}\selectfont] at (0,1.63) {$\Gamma_2$};
+        % central tight-binding lattice
+        \fill[white, rounded corners=1.5pt] (-0.52,-0.52) rectangle (0.52,0.52);
+        \draw[line, rounded corners=1.5pt] (-0.52,-0.52) rectangle (0.52,0.52);
+        \foreach \x in {-0.30,0,0.30}{\foreach \y in {-0.30,0,0.30}{\fill[teal] (\x,\y) circle (0.95pt);}}
+        \foreach \x in {-0.30,0,0.30}{\draw[teal!45, line width=0.25pt] (\x,-0.30) -- (\x,0.30);}
+        \foreach \y in {-0.30,0,0.30}{\draw[teal!45, line width=0.25pt] (-0.30,\y) -- (0.30,\y);}
+        \node[fill=white, inner sep=1.4pt, text=ink, font=\fontsize{7.2}{8}\selectfont\bfseries] at (0,-0.80) {紧束缚 $H$};
+        % label for the outward Dirac region
+        \node[text=teal!80!black, font=\fontsize{7.4}{8.6}\selectfont\bfseries] at (0,2.30) {实空间 Dirac 哈密顿量};
+      \end{tikzpicture}\par\vspace{0.02cm}
+      {\fontsize{7.0}{8.5}\selectfont\color{muted} 中心：紧束缚 $H$；向外：Dirac 哈密顿量；截断半径 $R$。}
+    \end{column}
+    \begin{column}{.43\textwidth}
+      {\fontsize{8.8}{10}\selectfont\bfseries\color{teal} 计算流程}\par\vspace{0.06cm}
+      {\fontsize{8.7}{11.6}\selectfont
+      \begin{enumerate}\itemsep3pt
+        \item 输入：紧束缚哈密顿量 $H$ 与对称性数据。
+        \item 构造：中心保留 $H$；向外构造 Dirac 哈密顿量，再在 $r=R$ 截断。
+        \item 读出：有限零维体系按对称性代数分解，得到 $K$ 群与拓扑类。
+      \end{enumerate}
+      }
+      \vspace{0.08cm}
+      {\fontsize{7.9}{9.8}\selectfont\color{muted} 无需平移对称性；支持点群、反幺正、自旋点群与配对。\par\vspace{0.05cm}
+      程序包：\code{FreeFermionicSPT}（GAP）}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{从一维链到超导体的系统验证}
+  \lead{它复现已知不变量，并把同一套逻辑推广到磁性、自旋点群、超导与非周期模型。}
+  \vspace{0.14cm}
+  \centering
+  {\renewcommand{\arraystretch}{1.36}\fontsize{8.9}{11}\selectfont
+  \begin{tabular}{@{}p{4.25cm}p{4.35cm}p{4.35cm}@{}}
+    \toprule
+    \textbf{例子} & \textbf{新增要素} & \textbf{输出} \\
+    \midrule
+    SSH / Majorana 链 & AIII 类与 D 类 & $\mathbb{Z}$ 与 $\mathbb{Z}_2$ \\
+    三维铋模型（$D_{3d}$） & 含自旋的点群 & $\mathbb{Z}^3$ \\
+    三维非周期 AII / DIII & 无平移对称性 & $\mathbb{Z}_2$ 与 $\mathbb{Z}$ \\
+    磁性自旋点群超导体 & 自旋点群 + 配对 & $\mathbb{Z}_2^2$ \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.20cm}
+  {\fontsize{8.7}{11}\selectfont \textbf{输入是紧束缚哈密顿量 + 对称性数据。}同一个哈密顿量，换一组对称性约束，就得到不同拓扑类。}
+\end{frame}
+
+\begin{frame}[t]{实空间材料筛选流程}
+  \lead{输入必须先是紧束缚哈密顿量；代码足以逐个处理单个模型，现在缺的是数据库规模的接口。}
+  \vspace{0.10cm}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      box/.style={draw=line,fill=white,rounded corners=2pt,align=center,inner sep=4pt,font=\fontsize{7.8}{9.8}\selectfont,minimum height=1.20cm,text width=2.85cm},
+      arr/.style={-{Latex[length=1.8mm,width=1.1mm]},draw=teal,line width=0.7pt}]
+    \node[box] (a) at (0,0) {\textbf{紧束缚哈密顿量}\\[0.02cm]{\fontsize{6.6}{7.4}\selectfont 来自 Wannier / DFT}};
+    \node[box] (b) at (3.35,0) {对称性元数据};
+    \node[box,fill=mist] (c) at (6.70,0) {批量分类};
+    \node[box] (d) at (10.05,0) {候选排序};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}
+      {\fontsize{8.8}{11}\selectfont\bfseries\color{teal} 它将支撑什么}\par\vspace{0.05cm}
+      {\fontsize{9.0}{12}\selectfont
+      \begin{itemize}\itemsep3pt
+        \item 磁性、自旋点群超导体；界面、moiré 与无序体系。
+        \item 筛选高阶拓扑与边界信号。
+      \end{itemize}
+      }
+    \end{column}
+    \begin{column}{.47\textwidth}
+      {\fontsize{8.8}{11}\selectfont\bfseries\color{teal} 仍需什么}\par\vspace{0.05cm}
+      {\fontsize{9.0}{12}\selectfont
+      \begin{itemize}\itemsep3pt
+        \item 与 Wannier 紧束缚模型库对接的标准化接口。
+        \item 候选紧束缚模型，以及一个用于验证的可观测量。
+      \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+  \vspace{0.14cm}
+  {\fontsize{8.4}{10.5}\selectfont\color{muted} \textbf{现状：}代码与示例已就绪；数据库接口与首次高通量扫描是下一步。}
+\end{frame}
+
+\section{05 · 数值认证}
+\papertag{X.-C. Wang, Y. Qi, arXiv:2609.25834 (2026).}
+\begin{frame}[t]{量子多体系统的零空间引导自适应自举算法}
+  \vspace{0.06cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.43\textwidth}
+      \begin{plainpanel}
+        {\fontsize{8.8}{10}\selectfont\bfseries\color{teal} 极小化问题}\par\vspace{0.05cm}
+        {\fontsize{9.2}{11.6}\selectfont
+        \[
+          \begin{aligned}
+            E&=\min_f\ \langle H\rangle,\\
+            \mathrm{s.t.}\ &\langle O^\dagger O\rangle\ge 0,
+          \end{aligned}
+        \]
+        其中 $f:O\mapsto\langle O\rangle$。}
+      \end{plainpanel}
+      \vspace{0.10cm}
+      \centering
+      \begin{tikzpicture}[scale=0.92]
+        \fill[teal!55] (0,0) ellipse (2.05 and 1.15);
+        \draw[teal!80, line width=0.5pt] (0,0) ellipse (2.05 and 1.15);
+        \fill[teal!26] (-0.15,0.08) ellipse (1.45 and 0.82);
+        \draw[teal!65, line width=0.45pt] (-0.15,0.08) ellipse (1.45 and 0.82);
+        \fill[white] (-0.45,0.17) ellipse (0.80 and 0.45);
+        \draw[line, line width=0.4pt] (-0.45,0.17) ellipse (0.80 and 0.45);
+        \node[text=ink, font=\fontsize{7.5}{8.8}\selectfont] at (-0.45,0.17) {变分态};
+        \node[text=ink, font=\fontsize{7.5}{8.8}\selectfont] at (0.72,-0.25) {量子态};
+        \node[text=white, font=\fontsize{7.5}{8.8}\selectfont\bfseries] at (1.06,-0.86) {松弛};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      {\fontsize{9.6}{13.0}\selectfont
+      bootstrap 是一种松弛方法：
+      \begin{itemize}\itemsep6pt
+        \item 给出基态能量的\textbf{下界}。
+        \item 与 DMRG 等变分方法\textbf{互补}，而不是竞争。
+        \item 与变分方法结合，可给出基态能量和其他可观测量的\textbf{严格上下界}。
+      \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+\papertag{}
+
+
+\begin{frame}[t]{零空间引导的 bootstrap}
+  \lead{变分方法给出上界，bootstrap 给出下界。NGA（零空间引导的自适应 bootstrap）让这个下界更紧。}
+  \vspace{0.12cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.53\textwidth}
+      {\fontsize{9.0}{12.1}\selectfont
+      \begin{itemize}\itemsep4pt
+        \item DMRG 与量子蒙特卡洛（QMC）很强大，但仍是近似；独立的下界很难获得。
+        \item bootstrap 通过求解半正定规划（SDP）给出严格界，但算符基增长很快。
+        \item NGA 读取优化后的矩矩阵的零空间，并自适应调整算符基。
+      \end{itemize}
+      }
+    \end{column}
+    \begin{column}{.43\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.42cm and 0.30cm,
+          box/.style={draw=line,fill=white,rounded corners=2pt,align=center,inner sep=4pt,font=\fontsize{8.0}{9.8}\selectfont,minimum width=2.75cm,minimum height=0.85cm},
+          arr/.style={-{Latex[length=1.6mm,width=1.0mm]},draw=teal,line width=0.7pt}]
+        \node[box] (s) {求解 SDP};
+        \node[box,below=of s] (n) {读取零空间};
+        \node[box,below=of n] (p) {剪枝 + 生长};
+        \draw[arr] (s) -- (n);
+        \draw[arr] (n) -- (p);
+        \draw[arr] (p.west) -- ++(-0.60,0) |- (s.west);
+        \node[text=teal,font=\fontsize{7}{8}\selectfont] at (0.15,0.83) {迭代};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{一维 Hubbard 链上的 benchmark}
+  \vspace{0.08cm}
+  \centering
+  \includegraphics[width=13.1cm]{nga-hubbard.pdf}
+  \vspace{0.06cm}
+  {\renewcommand{\arraystretch}{1.12}\fontsize{7.6}{9.3}\selectfont
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}ccccccc@{}}
+    \toprule
+    \(n\) & \(L\) & \(|\mathcal{B}_0|\) & \(E_{\mathrm{SDP}}\) & \(E_{\mathrm{ref}}\) & \(\Delta E\) & max step time \\
+    \midrule
+    \(1\) & \(10\) & \(211\to 549\) & \(-1.58349690\) & \(-1.583432263577\) & \(6.5\times10^{-5}\) & 4h (4 cores) \\
+    \(1\) & \(32\) & \(456\to 645\) & \(-1.57554402\) & \(-1.5743563(1)\) & \(1.2\times10^{-3}\) & 66h \\
+    \(7/8\) & \(16\) & \(429\to 638\) & \(-1.48039353\) & \(-1.479826245187\) & \(5.7\times10^{-4}\) & 30h \\
+    \(7/8\) & \(32\) & \(381\to 516\) & \(-1.47621495\) & \(-1.471331(1)\) & \(4.9\times10^{-3}\) & 75h \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{0.05cm}
+  {\fontsize{7.1}{8.7}\selectfont\color{muted} 除第一行用 4 核外，其余使用 16 核；最高 1.5 TB 内存。}
+\end{frame}
+
+
+
+\section{论文与代码}
+\begin{frame}[t]{论文与代码}
+  \begin{enumerate}\itemsep5pt\fontsize{8.2}{10.6}\selectfont\color{ink}
+    \item J.-H. Zhang, Y. Qi, Z. Bi, \emph{Fidelity strange correlators for average symmetry-protected topological phases}, Sci. Bull. \textbf{71}, 688 (2026).
+    \item S. Srinivasan, J.-H. Zhang, Y. Qi, Z. Bi, \emph{Classification of topological superconductors with average crystalline symmetries through a generalized real-space construction}, Phys. Rev. B \textbf{114}, 014202 (2026).
+    \item T. Yuan, Y. Qi, \emph{Computing free-fermion topology in real space}, arXiv:2611.35937 (2026).
+    \item X.-C. Wang, Y. Qi, \emph{Nullspace-guided adaptive bootstrap of quantum many-body systems}, arXiv:2609.25834 (2026).
+  \end{enumerate}
+  \vspace{0.14cm}
+  {\fontsize{8.0}{10}\selectfont\color{muted}
+  代码：\code{github.com/ttiiddee/FreeFermionicSPT} \quad·\quad \code{github.com/JefferyWangSH/QMBBoot-NGA}\par\vspace{0.06cm}
+  联系人：戚扬，复旦大学物理学系 \quad·\quad qiyang@fudan.edu.cn\par\vspace{0.06cm}
+  部分图改编自上述论文。幻灯片源文件：\code{correlated-topology-2026.tex}。}
+  \vspace{0.18cm}
+\end{frame}
+
+\end{document}

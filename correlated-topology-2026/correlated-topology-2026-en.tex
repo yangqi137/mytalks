@@ -1,0 +1,657 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------------------------------------------------------------------------
+%  Correlated Topology -- annual project report, 2026
+%  English beamer slides, 16:9, Fira Sans + Fira Math (fully sans-serif)
+% ---------------------------------------------------------------------------
+
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usetikzlibrary{calc,positioning,arrows.meta,decorations.markings}
+\graphicspath{{assets/}}
+
+\usefonttheme{professionalfonts}
+\setsansfont{FiraSans-Regular.otf}[
+  BoldFont=FiraSans-Bold.otf,
+  ItalicFont=FiraSans-Italic.otf,
+  BoldItalicFont=FiraSans-BoldItalic.otf
+]
+\setmathfont{FiraMath-Regular.otf}
+\setmonofont{FiraMono-Regular.otf}
+\urlstyle{same}
+
+\definecolor{paper}{HTML}{FCFAF6}
+\definecolor{ink}{HTML}{1F2A30}
+\definecolor{muted}{HTML}{65737A}
+\definecolor{teal}{HTML}{0C6B66}
+\definecolor{tealdark}{HTML}{073E3F}
+\definecolor{amber}{HTML}{D18A2E}
+\definecolor{coral}{HTML}{D65F4C}
+\definecolor{line}{HTML}{DAD4C8}
+\definecolor{mist}{HTML}{EAF2F0}
+\definecolor{sand}{HTML}{F4EDDF}
+\definecolor{white}{HTML}{FFFFFF}
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{alerted text}{fg=coral}
+\setbeamercolor{frametitle}{fg=ink,bg=paper}
+\setbeamercolor{footline}{fg=muted}
+\setbeamercolor{itemize item}{fg=teal}
+\setbeamercolor{itemize subitem}{fg=teal}
+\setbeamercolor{enumerate item}{fg=teal}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raise0.2ex\hbox{\color{teal}\tiny$\bullet$}}
+\setbeamertemplate{itemize subitem}{\raise0.2ex\hbox{\color{teal}\tiny$\circ$}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+
+% Fira has a tall x-height: a slightly tighter line spacing reads better.
+\linespread{1.02}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.24cm}%
+  {\fontsize{6.8}{8}\selectfont\color{teal}\MakeUppercase{\insertsectionhead}}\hfill{\fontsize{6.2}{7.3}\selectfont\color{muted}\papertagcontent}\par\vspace{0.05cm}
+  {\fontsize{20}{23}\selectfont\bfseries\insertframetitle\par}
+  \vspace{0.08cm}
+  {\color{line}\rule{\textwidth}{0.6pt}}%
+  \vspace{-0.42cm}%
+}
+
+\setbeamertemplate{footline}{%
+  \vspace{0.08cm}%
+  \hbox to \textwidth{\fontsize{6.5}{8}\selectfont\color{muted}Correlated Topology \quad·\quad Annual project report 2026\hfill \insertframenumber\,/\,\inserttotalframenumber}%
+}
+
+\newcommand{\eyebrow}[1]{{\fontsize{7}{8.5}\selectfont\bfseries\color{teal}\MakeUppercase{#1}}}
+\newcommand{\papernote}[1]{{\fontsize{7}{8.5}\selectfont\color{muted}#1}}
+\newcommand{\lead}[1]{%
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=0pt,left=0.24cm,right=0.24cm,top=0.10cm,bottom=0.10cm,colback=mist,colframe=mist,borderline west={1.2pt}{0pt}{teal}]
+    \fontsize{9.4}{12.4}\selectfont #1
+  \end{tcolorbox}%
+}
+\newtcolorbox{panel}[1][]{%
+  enhanced,boxrule=0pt,arc=1pt,colback=white,colframe=white,
+  left=0.22cm,right=0.22cm,top=0.13cm,bottom=0.13cm,
+  borderline west={0.9pt}{0pt}{teal},#1
+}
+\newtcolorbox{plainpanel}[1][]{%
+  enhanced,boxrule=0.5pt,arc=1pt,colback=white,colframe=line,
+  left=0.22cm,right=0.22cm,top=0.13cm,bottom=0.13cm,#1
+}
+\newcommand{\pill}[2][teal!8]{%
+  \tikz[baseline=(t.base)]\node[rounded corners=2pt,fill=#1,text=teal,inner sep=3pt,font=\fontsize{7}{8}\selectfont\bfseries] (t) {#2};%
+}
+\newcommand{\source}[1]{\par\vspace{0.10cm}{\fontsize{7}{8.5}\selectfont\color{muted}#1}}
+\newcommand{\code}[1]{{\ttfamily #1}}
+
+\newcommand{\workitem}[5]{%
+  \noindent{\fontsize{11}{13}\selectfont\bfseries\color{teal}#1}\hspace{0.33cm}%
+  {\fontsize{12.5}{15.5}\selectfont\bfseries #2}\par\vspace{0.01cm}%
+  {\leftskip=0.93cm\fontsize{7.4}{9.4}\selectfont\color{muted} #3\par}%
+  \if\relax\detokenize{#4}\relax\else
+    {\leftskip=0.93cm\fontsize{7.1}{9.2}\selectfont\textbf{\color{teal}Project indicator #4: }\color{ink}#5\par}%
+  \fi
+  \vspace{0.16cm}%
+}
+
+\newcommand{\papertagcontent}{}
+\newcommand{\papertag}[1]{\gdef\papertagcontent{#1}}
+\begin{document}
+
+% ===========================================================================
+%  TITLE
+% ===========================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  % dark left panel
+  \fill[tealdark] (current page.north west) rectangle ([xshift=5.35cm]current page.south west);
+  \fill[coral] ([xshift=5.35cm]current page.north west) rectangle ([xshift=5.39cm]current page.south west);
+
+  % a sparse, imperfect triangular lattice: topology in real matter
+  \foreach \i in {0,...,6}{
+    \foreach \j in {0,...,13}{
+      \pgfmathtruncatemacro{\k}{mod(\i*7+\j*5,17)}
+      \pgfmathsetmacro{\xx}{0.42+0.64*\i+0.32*mod(\j,2)}
+      \pgfmathsetmacro{\yy}{0.95+0.54*\j}
+      \ifnum\k<2
+        \fill[coral,opacity=0.90] ([xshift=\xx cm,yshift=-\yy cm]current page.north west) circle (1.15pt);
+      \else
+        \fill[white,opacity=0.15] ([xshift=\xx cm,yshift=-\yy cm]current page.north west) circle (1.05pt);
+      \fi
+    }
+  }
+
+  \node[anchor=north west,text=white,opacity=0.60,font=\fontsize{7.5}{9}\selectfont] at ([xshift=0.45cm,yshift=-0.26cm]current page.north west) {FUDAN UNIVERSITY};
+  \node[anchor=north west,text=white,font=\fontsize{43}{45}\selectfont\bfseries] at ([xshift=0.45cm,yshift=-0.88cm]current page.north west) {2026};
+  \node[anchor=south west,text=white,opacity=0.55,font=\fontsize{7}{9}\selectfont,align=left] at ([xshift=0.45cm,yshift=0.42cm]current page.south west) {topology in imperfect\\quantum matter};
+
+  % right-hand title block
+  \node[anchor=north west,text width=9.35cm] at ([xshift=5.93cm,yshift=-0.62cm]current page.north west) {%
+    \eyebrow{Annual project report}\par\vspace{0.20cm}
+    {\fontsize{39}{42}\selectfont\bfseries Correlated\\[0.04cm]Topology}\par\vspace{0.26cm}
+    {\fontsize{13.5}{17.5}\selectfont\color{muted} Classification, diagnostics, and real-space computation for quantum matter}\par
+  };
+  \node[anchor=south west,text width=8.45cm] at ([xshift=5.93cm,yshift=0.68cm]current page.south west) {%
+    {\fontsize{12}{14}\selectfont\bfseries Yang Qi}\ \ {\fontsize{9.5}{12}\selectfont\color{muted} Department of Physics, Fudan University}\par\vspace{0.06cm}
+    {\fontsize{7.8}{9.5}\selectfont\color{muted} with J.-H. Zhang, S. Srinivasan, Z. Bi, T. Yuan, and X.-C. Wang}\par\vspace{0.18cm}
+    {\fontsize{7.8}{9.5}\selectfont\color{muted} December 2026}
+  };
+  \node[anchor=south east,inner sep=0pt] at ([xshift=-0.70cm,yshift=0.58cm]current page.south east) {\includegraphics[height=0.70cm]{fudan.pdf}};
+\end{tikzpicture}
+\end{frame}
+
+% ===========================================================================
+\section{01 · Overview}
+% ===========================================================================
+\begin{frame}[t]{Four works}
+  \vspace{0.18cm}
+  \workitem{01}{Fidelity strange correlators for average symmetry-protected topological phases}{Sci. Bull. \textbf{71}, 688 (2026).}{}{}
+  \workitem{02}{Classification of topological superconductors with average crystalline symmetries through a generalized real-space construction}{Phys. Rev. B \textbf{114}, 014202 (2026).}{}{}
+  \workitem{03}{Computing free-fermion topology in real space}{arXiv:2611.35937 (2026).}{}{}
+  \workitem{04}{Nullspace-guided adaptive bootstrap of quantum many-body systems}{arXiv:2609.25834 (2026).}{}{}
+\end{frame}
+
+% ===========================================================================
+\section{02 · Diagnosis}
+% ===========================================================================
+\papertag{J.-H. Zhang, Y. Qi, Z. Bi, \textit{Sci. Bull.} \textbf{71}, 688 (2026).}
+\begin{frame}[t]{Probing ASPT with strange correlators}
+  \lead{For clean SPTs, the strange correlator uses the bulk wavefunction to detect topology. We want to generalize it to average symmetry-protected topological (ASPT) phases.}
+  \vspace{0.06cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.475\textwidth}
+      \begin{panel}
+        {\fontsize{8.7}{9.5}\selectfont\bfseries\color{teal} CLEAN SPT: ONE WAVEFUNCTION}\par\vspace{0.05cm}
+        {\fontsize{9.0}{12.1}\selectfont
+        It depends only on the bulk wavefunction and a trivial reference:
+        \[
+          C(r,r')=\frac{\langle\Psi|O(r)O(r')|\Psi_0\rangle}{\langle\Psi|\Psi_0\rangle}
+        \]
+        Long-range or power-law correlations signal a nontrivial SPT.}
+      \end{panel}
+    \end{column}
+    \begin{column}{.475\textwidth}
+      \begin{panel}[borderline west={0.9pt}{0pt}{coral}]
+        {\fontsize{8.7}{9.5}\selectfont\bfseries\color{coral} ASPT: ONE DENSITY MATRIX}\par\vspace{0.05cm}
+        {\fontsize{9.0}{12.1}\selectfont
+        ASPT needs a density matrix and fidelity, not one wavefunction:
+        \[
+          \rho=\sum_\alpha p_\alpha\,|\Psi_\alpha\rangle\langle\Psi_\alpha|
+        \]
+        Exact $K$ in every trajectory; average $A$ only in the ensemble.}
+      \end{panel}
+    \end{column}
+  \end{columns}
+\end{frame}
+\papertag{}
+
+
+\begin{frame}[t]{A fidelity diagnostic for mixed states}
+  \lead{Replacing the wavefunction overlap by fidelity gives the fidelity strange correlator (FSC).}
+  \vspace{0.02cm}
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=1pt,colback=white,colframe=line,left=0.28cm,right=0.28cm,top=0.03cm,bottom=0.03cm]
+    {\fontsize{8.2}{9.5}\selectfont\bfseries\color{teal} Uhlmann fidelity}\hfill{\fontsize{7.8}{9}\selectfont\color{muted} Pure state: $F(\rho_1,\rho_2)=|\langle\psi_1|\psi_2\rangle|$}\par\vspace{0.01cm}
+    \[
+      F(\rho_1,\rho_2)=\mathrm{Tr}\sqrt{\sqrt{\rho_1}\,\rho_2\,\sqrt{\rho_1}}
+    \]
+  \end{tcolorbox}
+  \vspace{0.02cm}
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=1pt,colback=white,colframe=line,left=0.28cm,right=0.28cm,top=0.03cm,bottom=0.03cm]
+    \[
+      C_F(r,r')=\frac{F\!\left(\rho,\ \phi(r)\phi(r')\,\rho_0\,\phi(r)\phi(r')\right)}{F(\rho,\rho_0)}
+    \]
+  \end{tcolorbox}
+  \vspace{0.02cm}
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=0pt,colback=mist,colframe=mist,left=0.20cm,right=0.20cm,top=0.06cm,bottom=0.06cm]
+    {\fontsize{9.3}{12}\selectfont
+    \textbf{Long-range or power-law} $C_F$: nontrivial ASPT; \textbf{exponential}: trivial phase.}
+  \end{tcolorbox}
+\end{frame}
+
+\begin{frame}[t]{A byproduct: 2D statistical models}
+  \lead{While constructing the FSC, we also found interesting strange correlators described by 2D statistical models.}
+  \vspace{0.06cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.55\textwidth}
+      \begin{plainpanel}
+        \centering
+        \includegraphics[width=0.68\linewidth]{fsc-dw.png}
+      \end{plainpanel}
+      {\fontsize{7.0}{8.5}\selectfont\color{muted} Decorated average-$\mathbb{Z}_2$ domain walls.}
+    \end{column}
+    \begin{column}{.41\textwidth}
+      {\fontsize{8.8}{10}\selectfont\bfseries\color{teal} BYPRODUCT}\par\vspace{0.06cm}
+      {\fontsize{9.0}{12.2}\selectfont
+      \begin{itemize}\itemsep4pt
+        \item \textbf{2D:} FSCs map to watermelon correlators of $O(n)$ loop models.
+        \item \textbf{Quantum corrections:} decoration on domain walls gives quantum corrections and exact exponents (dense-loop: bosonic $r^{-1}$, fermionic $r^{-2/3}$).
+      \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{How to measure an FSC in a noisy simulator}
+  \lead{Randomized measurements turn the fidelity into snapshot correlations---no full state tomography.}
+  \vspace{0.10cm}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      box/.style={draw=line,fill=white,rounded corners=2pt,align=center,inner sep=4pt,font=\fontsize{7.9}{10}\selectfont,minimum height=1.10cm,text width=3.05cm},
+      arr/.style={-{Latex[length=2.0mm,width=1.2mm]},draw=teal,line width=0.8pt}]
+    \node[box] (a) at (0,0) {\textbf{Prepare}\\ mixed $\rho$ and a matched trivial $\rho_0$};
+    \node[box] (b) at (3.55,0) {\textbf{Randomize}\\ local bases, measure snapshots};
+    \node[box] (c) at (7.10,0) {\textbf{Estimate}\\ $F(\rho,\rho_0)$ and the two insertions};
+    \node[box] (d) at (10.65,0) {\textbf{Extract}\\ $C_F(r,r')$ versus distance};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.16cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      {\fontsize{8.9}{11}\selectfont\bfseries\color{teal} WHAT A PARTNER NEEDS}\par\vspace{0.05cm}
+      {\fontsize{9.1}{12.2}\selectfont
+      A site-resolved 1D or 2D array with randomized single-site control and snapshot readout. Rydberg arrays and superconducting qubit processors are natural targets.}
+    \end{column}
+    \begin{column}{.43\textwidth}
+      {\fontsize{8.9}{11}\selectfont\bfseries\color{teal} STATUS}\par\vspace{0.05cm}
+      {\fontsize{9.1}{12.2}\selectfont
+      Theory plus a concrete protocol; not yet demonstrated experimentally. Deliverable: a first bulk FSC measurement of an ASPT.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{03 · Classification}
+\papertag{S. Srinivasan, J.-H. Zhang, Y. Qi, Z. Bi, \textit{Phys. Rev. B} \textbf{114}, 014202 (2026).}
+\begin{frame}[t]{When crystal symmetry is only statistical}
+  \lead{Real crystals have local strain and defects. A point group can hold globally while failing locally.}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.45\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.72cm,y=0.72cm]
+        \foreach \i in {0,...,5}{\foreach \j in {0,...,5}{\fill[teal] (0.40*\i,0.40*\j) circle (1.15pt);}}
+        \draw[teal,line width=0.7pt] (0,1.0) -- (2.0,1.0);
+        \draw[teal,line width=0.7pt] (1.0,0) -- (1.0,2.0);
+        \node[text=teal,font=\fontsize{7}{8}\selectfont] at (1.0,-0.23) {exact mirror};
+        \node[text=muted,font=\fontsize{7}{8}\selectfont] at (1.0,2.30) {clean};
+        \begin{scope}[xshift=4.0cm]
+        \foreach \i in {0,...,5}{\foreach \j in {0,...,5}{
+          \pgfmathsetmacro{\dx}{0.035*sin(37*\i+23*\j)}
+          \pgfmathsetmacro{\dy}{0.035*cos(19*\i+31*\j)}
+          \fill[teal,opacity=0.75] ({0.40*\i+\dx},{0.40*\j+\dy}) circle (1.15pt);
+        }}
+        \draw[teal,line width=0.7pt,dashed] (0,1.0) -- (2.0,1.0);
+        \draw[teal,line width=0.7pt,dashed] (1.0,0) -- (1.0,2.0);
+        \node[text=teal,font=\fontsize{7}{8}\selectfont] at (1.0,-0.23) {average mirror};
+        \node[text=muted,font=\fontsize{7}{8}\selectfont] at (1.0,2.30) {disordered};
+        \end{scope}
+      \end{tikzpicture}\par\vspace{0.06cm}
+      {\fontsize{7.8}{9.5}\selectfont\color{muted} Fermion parity $\mathbb{Z}_2^f$ remains exact.}\par
+    \end{column}
+    \begin{column}{.51\textwidth}
+      {\fontsize{9.3}{12.6}\selectfont
+      \begin{itemize}\itemsep4pt
+        \item \textbf{Exact:} classification assumes the point group at every site.
+        \item \textbf{Average:} the point group is restored only across disorder or decoherence.
+        \item \textbf{Question:} can disorder enable phases the clean limit forbids?
+      \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+  \vspace{0.14cm}
+  {\fontsize{8.3}{10.2}\selectfont\color{muted} \textbf{ACSPT}: a crystalline SPT whose point-group symmetry is preserved only on average.}
+\end{frame}
+\papertag{}
+
+
+\begin{frame}[t]{A block construction for average symmetry}
+  \lead{Decompose the crystal into cells, decorate them with ASPTs, and enforce consistency---valid beyond band theory.}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.86]
+        \fill[mist] (0,0) rectangle (4,4);
+        \foreach \x in {1,3}{\draw[amber,line width=4.5pt,opacity=0.80] (\x,0) -- (\x,4);}
+        \foreach \y in {1,3}{\draw[amber,line width=4.5pt,opacity=0.80] (0,\y) -- (4,\y);}
+        \foreach \x in {0,2}{\foreach \y in {0,2}{\draw[line,line width=0.45pt] (\x,\y) rectangle ++(2,2);}}
+        \foreach \x in {1,3}{\foreach \y in {1,3}{\fill[coral] (\x,\y) circle (4.2pt);}}
+        \foreach \x/\y/\t in {2.1/1.35/{$\sigma$},0.50/0.55/{$\tau$},1.0/1.0/{$\mu$},3.0/3.0/{$\mu$}}{
+          \node[fill=white,inner sep=1.2pt,text=ink,font=\fontsize{9}{10}\selectfont] at (\x,\y) {\t};
+        }
+      \end{tikzpicture}\par\vspace{-0.04cm}
+      {\fontsize{7.4}{9}\selectfont\color{muted} 2D ($\sigma$), 1D ($\tau$), and 0D ($\mu$) cells.}\par
+    \end{column}
+    \begin{column}{.48\textwidth}
+      {\fontsize{9.0}{12.1}\selectfont
+      \begin{enumerate}\itemsep2pt
+        \item \textbf{Cell decomposition.} Every cell inherits an onsite symmetry.
+        \item \textbf{Decoration.} Put an ASPT on each cell: e.g. a Majorana chain on a mirror line.
+        \item \textbf{Consistency.} Generalized obstructions and bubble equivalences.
+        \item \textbf{Output.} A classification, including intrinsic phases.
+      \end{enumerate}
+      }
+      \vspace{0.08cm}
+      {\fontsize{7.8}{9.5}\selectfont\color{muted} Cross-checked by a generalized spectral sequence.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Average symmetry enlarges the landscape}
+  \lead{We classified all 17 wallpaper groups and all 32 point groups, for spinless and spin-1/2 fermions, in clean, decohered, and disordered settings.}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.43\textwidth}
+      \begin{panel}[colback=mist,borderline west={0.9pt}{0pt}{teal}]
+        \centering
+        {\fontsize{28}{31}\selectfont\bfseries\color{teal}17 + 32}\par
+        {\fontsize{8.4}{10.5}\selectfont 2D wallpaper + 3D point groups classified}\par\vspace{0.10cm}
+        {\fontsize{8.4}{10.5}\selectfont Intrinsic ACSPTs:}\ {\fontsize{15}{18}\selectfont\bfseries\color{coral}10/17 \quad 29/32}\par
+        {\fontsize{7.0}{8.6}\selectfont\color{muted} spin-1/2, disordered}\par
+      \end{panel}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      {\fontsize{9.5}{12.5}\selectfont\bfseries\color{teal} TWO MECHANISMS}\par\vspace{0.06cm}
+      {\fontsize{9.2}{12.3}\selectfont
+      \begin{itemize}\itemsep3pt
+        \item \textbf{Constraints relax.} An obstruction that forbids a clean decoration can disappear when only average symmetry remains.
+        \item \textbf{Cells host intrinsic phases.} An intrinsic ASPT on a 2D or 1D block can be assembled into a crystal.
+      \end{itemize}
+      }
+      \vspace{0.06cm}
+      {\fontsize{8.7}{11}\selectfont\color{muted} Some phases survive, some distinctions collapse, and new disorder-enabled phases appear.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{What average-crystal topology predicts}
+  \lead{Disorder is not only an enemy. It can remove distinctions, but it can also enable phases that do not exist in the clean limit.}
+  \vspace{0.14cm}
+  \begin{panel}
+    \pill[teal!10]{ROBUSTNESS}\quad {\fontsize{9.4}{12.2}\selectfont Boundary structure survives average symmetry.}
+  \end{panel}
+  \vspace{0.10cm}
+  \begin{panel}
+    \pill[coral!12]{NEW PHASES}\quad {\fontsize{9.4}{12.2}\selectfont Intrinsic ACSPTs need disorder or decoherence.}
+  \end{panel}
+  \vspace{0.10cm}
+  \begin{panel}
+    \pill[amber!15]{TESTBEDS}\quad {\fontsize{9.4}{12.2}\selectfont Disordered superconductors; noisy quantum simulators.}
+  \end{panel}
+\end{frame}
+
+
+\papertag{S. Srinivasan, J.-H. Zhang, Y. Qi, Z. Bi, \textit{Phys. Rev. B} \textbf{114}, 014202 (2026).}
+
+\begin{frame}[t]{Table I: 2D space group classification}
+  \vspace{0.10cm}
+  \centering
+  {\fontsize{8.2}{10}\selectfont\color{muted} 17 wallpaper groups; blue entries indicate intrinsic ASPTs.}\par\vspace{0.06cm}
+  \includegraphics[width=11.9cm]{table1-classification.png}
+\end{frame}
+
+\begin{frame}[t]{Table II: 32 point groups (1/2)}
+  \vspace{0.10cm}
+  \centering
+  {\fontsize{8.2}{10}\selectfont\color{muted} 32 three-dimensional point groups; blue entries indicate intrinsic ASPTs.}\par\vspace{0.06cm}
+  \includegraphics[width=12.6cm]{table2-classification-1.png}
+\end{frame}
+
+\begin{frame}[t]{Table II: 32 point groups (2/2)}
+  \vspace{0.10cm}
+  \centering
+  {\fontsize{8.2}{10}\selectfont\color{muted} Continued; blue entries indicate intrinsic ASPTs.}\par\vspace{0.06cm}
+  \includegraphics[width=12.6cm]{table2-classification-2.png}
+\end{frame}
+\papertag{}
+
+\section{04 · Computation}
+\papertag{T. Yuan, Y. Qi, arXiv:2611.35937 (2026).}
+\begin{frame}[t]{Higher-order free-fermion invariants}
+  \lead{Point-group symmetry admits a complete classification beyond symmetry indices.}
+  \vspace{0.14cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.47\textwidth}
+      \begin{plainpanel}[borderline west={0.9pt}{0pt}{coral}]
+        {\fontsize{8.8}{10}\selectfont\bfseries\color{coral} PAST LIMITATION}\par\vspace{0.06cm}
+        {\fontsize{9.6}{12.6}\selectfont Symmetry-index methods provide only partial information and cannot distinguish all classes.}
+      \end{plainpanel}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \begin{plainpanel}
+        {\fontsize{8.8}{10}\selectfont\bfseries\color{teal} THIS WORK}\par\vspace{0.06cm}
+        {\fontsize{9.6}{12.6}\selectfont Given point-group symmetry data and a real-space Hamiltonian, compute complete higher-order invariants: the K-group and the class.}
+      \end{plainpanel}
+    \end{column}
+  \end{columns}
+  \vspace{0.18cm}
+  \begin{tcolorbox}[enhanced,boxrule=0pt,arc=0pt,colback=sand,colframe=sand,left=0.22cm,right=0.22cm,top=0.12cm,bottom=0.12cm]
+    {\fontsize{9.4}{12.3}\selectfont\textbf{Byproduct:} real-space topology for magnetic and disordered materials.}
+  \end{tcolorbox}
+\end{frame}
+\papertag{}
+
+
+\begin{frame}[t]{Reduce topology to a finite 0D problem}
+  \lead{Center: tight-binding $H$; outward: Dirac Hamiltonian; cutoff $R$.}
+  \vspace{0.02cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.53\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.82]
+        \shade[inner color=white, outer color=teal!16] (0,0) circle (2.05);
+        \draw[teal!22, line width=0.35pt] (0,0) circle (1.20);
+        \foreach \ang in {0,30,...,330}{
+          \draw[-{Latex[length=1.25mm,width=0.85mm]}, teal!70, opacity=0.55, line width=0.45pt] (\ang:1.18) -- (\ang:1.86);
+        }
+        \draw[teal!70, dashed, line width=0.55pt] (0,0) circle (2.05);
+        \node[fill=white, inner sep=1.2pt, text=teal, font=\fontsize{6.8}{7.6}\selectfont] at (52:2.05) {$r=R$};
+        \node[fill=white, inner sep=1pt, text=teal!80!black, font=\fontsize{6.8}{7.6}\selectfont] at (1.63,0) {$\Gamma_1$};
+        \node[fill=white, inner sep=1pt, text=teal!80!black, font=\fontsize{6.8}{7.6}\selectfont] at (0,1.63) {$\Gamma_2$};
+        \fill[white, rounded corners=1.5pt] (-0.52,-0.52) rectangle (0.52,0.52);
+        \draw[line, rounded corners=1.5pt] (-0.52,-0.52) rectangle (0.52,0.52);
+        \foreach \x in {-0.30,0,0.30}{\foreach \y in {-0.30,0,0.30}{\fill[teal] (\x,\y) circle (0.95pt);}}
+        \foreach \x in {-0.30,0,0.30}{\draw[teal!45, line width=0.25pt] (\x,-0.30) -- (\x,0.30);}
+        \foreach \y in {-0.30,0,0.30}{\draw[teal!45, line width=0.25pt] (-0.30,\y) -- (0.30,\y);}
+        \node[fill=white, inner sep=1.4pt, text=ink, font=\fontsize{6.7}{7.6}\selectfont\bfseries] at (0,-0.80) {Tight-binding $H$};
+        \node[text=teal!80!black, font=\fontsize{6.9}{8}\selectfont\bfseries] at (0,2.30) {Real-space Dirac Hamiltonian};
+      \end{tikzpicture}\par\vspace{0.02cm}
+      {\fontsize{7.0}{8.5}\selectfont\color{muted} Center: tight-binding $H$; outward: Dirac; cutoff $R$.}
+    \end{column}
+    \begin{column}{.43\textwidth}
+      {\fontsize{8.8}{10}\selectfont\bfseries\color{teal} PROCEDURE}\par\vspace{0.06cm}
+      {\fontsize{8.7}{11.6}\selectfont
+      \begin{enumerate}\itemsep2pt
+        \item Input: tight-binding Hamiltonian $H$ and symmetry data.
+        \item Construct: keep $H$ at the center; add a Dirac Hamiltonian outward; truncate at $r=R$.
+        \item Read out: symmetry decomposition of the finite 0D system gives the $K$-group and class.
+      \end{enumerate}
+      }
+      \vspace{0.05cm}
+      {\fontsize{7.9}{9.8}\selectfont\color{muted} No translation symmetry. \par\vspace{0.05cm}
+      Package: \code{FreeFermionicSPT} (GAP).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Validated from chains to superconductors}
+  \lead{It reproduces known invariants and extends the same logic to magnetic, spin-point, superconducting, and nonperiodic models.}
+  \vspace{0.14cm}
+  \centering
+  {\renewcommand{\arraystretch}{1.36}\fontsize{8.9}{11}\selectfont
+  \begin{tabular}{@{}p{4.25cm}p{4.35cm}p{4.35cm}@{}}
+    \toprule
+    \textbf{Example} & \textbf{New ingredient} & \textbf{Output} \\
+    \midrule
+    SSH / Majorana chains & class AIII and class D & $\mathbb{Z}$ and $\mathbb{Z}_2$ \\
+    3D bismuth model ($D_{3d}$) & spinful point group & $\mathbb{Z}^3$ \\
+    Aperiodic 3D AII / DIII & no translation symmetry & $\mathbb{Z}_2$ and $\mathbb{Z}$ \\
+    Magnetic spin-point SC & spin point group + pairing & $\mathbb{Z}_2^2$ \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.20cm}
+  {\fontsize{8.7}{11}\selectfont \textbf{Input: a tight-binding Hamiltonian plus symmetry data.} The same Hamiltonian, different symmetry constraints, gives different classes.}
+\end{frame}
+
+\begin{frame}[t]{A real-space materials pipeline}
+  \lead{The input must first be a tight-binding Hamiltonian; the code is fast enough per model. The missing ingredient is a database-scale interface.}
+  \vspace{0.10cm}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      box/.style={draw=line,fill=white,rounded corners=2pt,align=center,inner sep=4pt,font=\fontsize{7.8}{9.8}\selectfont,minimum height=1.20cm,text width=2.85cm},
+      arr/.style={-{Latex[length=1.8mm,width=1.1mm]},draw=teal,line width=0.7pt}]
+    \node[box] (a) at (0,0) {\textbf{Tight-binding $H$}\\[0.02cm]{\fontsize{6.6}{7.4}\selectfont from Wannier / DFT}};
+    \node[box] (b) at (3.35,0) {Symmetry metadata};
+    \node[box,fill=mist] (c) at (6.70,0) {Batch classification};
+    \node[box] (d) at (10.05,0) {Candidate ranking};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.49\textwidth}
+      {\fontsize{8.8}{11}\selectfont\bfseries\color{teal} WHAT IT WOULD UNLOCK}\par\vspace{0.05cm}
+      {\fontsize{9.0}{12}\selectfont
+      \begin{itemize}\itemsep3pt
+        \item Magnetic and spin-point superconductors; interfaces, moiré, and disordered systems.
+        \item Screening for higher-order and boundary signatures.
+      \end{itemize}
+      }
+    \end{column}
+    \begin{column}{.47\textwidth}
+      {\fontsize{8.8}{11}\selectfont\bfseries\color{teal} WHAT IS STILL NEEDED}\par\vspace{0.05cm}
+      {\fontsize{9.0}{12}\selectfont
+      \begin{itemize}\itemsep3pt
+        \item A standardized interface to Wannier libraries.
+        \item Candidate tight-binding models and one validation observable.
+      \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{05 · Certification}
+\papertag{X.-C. Wang, Y. Qi, arXiv:2609.25834 (2026).}
+\begin{frame}[t]{Nullspace-guided adaptive bootstrap}
+  \vspace{0.06cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.43\textwidth}
+      \begin{plainpanel}
+        {\fontsize{8.8}{10}\selectfont\bfseries\color{teal} MINIMIZATION PROBLEM}\par\vspace{0.05cm}
+        {\fontsize{9.2}{11.6}\selectfont
+        \[
+          \begin{aligned}
+            E&=\min_f\ \langle H\rangle,\\
+            \mathrm{s.t.}\ &\langle O^\dagger O\rangle\ge 0,
+          \end{aligned}
+        \]
+        where $f:O\mapsto\langle O\rangle$.}
+      \end{plainpanel}
+      \vspace{0.10cm}
+      \centering
+      \begin{tikzpicture}[scale=0.92]
+        \fill[teal!55] (0,0) ellipse (2.05 and 1.15);
+        \draw[teal!80, line width=0.5pt] (0,0) ellipse (2.05 and 1.15);
+        \fill[teal!26] (-0.15,0.08) ellipse (1.45 and 0.82);
+        \draw[teal!65, line width=0.45pt] (-0.15,0.08) ellipse (1.45 and 0.82);
+        \fill[white] (-0.45,0.17) ellipse (0.80 and 0.45);
+        \draw[line, line width=0.4pt] (-0.45,0.17) ellipse (0.80 and 0.45);
+        \node[text=ink, font=\fontsize{6.6}{8}\selectfont] at (-0.45,0.17) {Variational};
+        \node[text=ink, font=\fontsize{6.6}{8}\selectfont] at (0.72,-0.25) {Quantum};
+        \node[text=white, font=\fontsize{6.6}{8}\selectfont\bfseries] at (0,-0.94) {Relaxation};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.53\textwidth}
+      {\fontsize{9.6}{13.0}\selectfont
+      Bootstrap is a relaxation method:
+      \begin{itemize}\itemsep6pt
+        \item Gives a \textbf{lower bound} on the ground-state energy.
+        \item \textbf{Complements} rather than competes with variational methods such as DMRG.
+        \item Together with variational methods, gives \textbf{rigorous upper and lower bounds} for the ground-state energy and other observables.
+      \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+\papertag{}
+
+
+\begin{frame}[t]{Nullspace-guided bootstrap}
+  \lead{Variational methods give an upper bound; bootstrap gives a lower bound. NGA makes the lower bound much sharper.}
+  \vspace{0.12cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.53\textwidth}
+      {\fontsize{9.0}{12.1}\selectfont
+      \begin{itemize}\itemsep4pt
+        \item DMRG and quantum Monte Carlo are powerful but approximate; an independent lower bound is hard to obtain.
+        \item Bootstrap solves a rigorous semidefinite program, but the operator basis grows quickly.
+        \item NGA reads the nullspace of the optimized moment matrix and adapts the basis.
+      \end{itemize}
+      }
+    \end{column}
+    \begin{column}{.43\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.42cm and 0.30cm,
+          box/.style={draw=line,fill=white,rounded corners=2pt,align=center,inner sep=4pt,font=\fontsize{8.0}{9.8}\selectfont,minimum width=2.75cm,minimum height=0.85cm},
+          arr/.style={-{Latex[length=1.6mm,width=1.0mm]},draw=teal,line width=0.7pt}]
+        \node[box] (s) {Solve SDP};
+        \node[box,below=of s] (n) {Read nullspace};
+        \node[box,below=of n] (p) {Prune + grow};
+        \draw[arr] (s) -- (n);
+        \draw[arr] (n) -- (p);
+        \draw[arr] (p.west) -- ++(-0.60,0) |- (s.west);
+        \node[text=teal,font=\fontsize{7}{8}\selectfont] at (0.15,0.83) {repeat};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[t]{Benchmark: 1D Hubbard chain}
+  \vspace{0.08cm}
+  \centering
+  \includegraphics[width=13.1cm]{nga-hubbard.pdf}
+  \vspace{0.06cm}
+  {\renewcommand{\arraystretch}{1.12}\fontsize{7.6}{9.3}\selectfont
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}ccccccc@{}}
+    \toprule
+    \(n\) & \(L\) & \(|\mathcal{B}_0|\) & \(E_{\mathrm{SDP}}\) & \(E_{\mathrm{ref}}\) & \(\Delta E\) & max step time \\
+    \midrule
+    \(1\) & \(10\) & \(211\to 549\) & \(-1.58349690\) & \(-1.583432263577\) & \(6.5\times10^{-5}\) & 4h (4 cores) \\
+    \(1\) & \(32\) & \(456\to 645\) & \(-1.57554402\) & \(-1.5743563(1)\) & \(1.2\times10^{-3}\) & 66h \\
+    \(7/8\) & \(16\) & \(429\to 638\) & \(-1.48039353\) & \(-1.479826245187\) & \(5.7\times10^{-4}\) & 30h \\
+    \(7/8\) & \(32\) & \(381\to 516\) & \(-1.47621495\) & \(-1.471331(1)\) & \(4.9\times10^{-3}\) & 75h \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{0.05cm}
+  {\fontsize{7.1}{8.7}\selectfont\color{muted} 4 cores for the first run, 16 cores otherwise; up to 1.5 TB memory.}
+\end{frame}
+
+
+
+\section{Papers \& code}
+\begin{frame}[t]{Papers \& code}
+  \begin{enumerate}\itemsep5pt\fontsize{8.2}{10.6}\selectfont\color{ink}
+    \item J.-H. Zhang, Y. Qi, Z. Bi, \emph{Fidelity strange correlators for average symmetry-protected topological phases}, Sci. Bull. \textbf{71}, 688 (2026).
+    \item S. Srinivasan, J.-H. Zhang, Y. Qi, Z. Bi, \emph{Classification of topological superconductors with average crystalline symmetries through a generalized real-space construction}, Phys. Rev. B \textbf{114}, 014202 (2026).
+    \item T. Yuan, Y. Qi, \emph{Computing free-fermion topology in real space}, arXiv:2611.35937 (2026).
+    \item X.-C. Wang, Y. Qi, \emph{Nullspace-guided adaptive bootstrap of quantum many-body systems}, arXiv:2609.25834 (2026).
+  \end{enumerate}
+  \vspace{0.14cm}
+  {\fontsize{8.0}{10}\selectfont\color{muted}
+  Code: \code{github.com/ttiiddee/FreeFermionicSPT} \quad·\quad \code{github.com/JefferyWangSH/QMBBoot-NGA}\par\vspace{0.06cm}
+  Contact: Yang Qi, Department of Physics, Fudan University \quad·\quad qiyang@fudan.edu.cn\par\vspace{0.06cm}
+  Figures adapted from the papers listed above. Slide source: \code{correlated-topology-2026-en.tex}.}
+  \vspace{0.18cm}
+\end{frame}
+
+\end{document}
