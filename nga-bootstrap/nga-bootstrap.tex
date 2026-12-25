@@ -183,25 +183,25 @@
 
 \begin{frame}{Example: SHO}
   Consider a simple harmonic oscillator:
-  \[H=\frac12p^2+\frac12x^2.\]
+  \[\hat H=\frac12\hat p^2+\frac12\hat x^2.\]
   \begin{itemize}
-  \item Classically: $\langle H\rangle\geq 0$, $\langle H\rangle=0$ when $\langle x\rangle=\langle p\rangle = 0$.
-  \item QM: $\Delta x\cdot \Delta p\geq\hbar$, $\langle H\rangle\geq \frac12\hbar$.
+  \item Classically: $\langle\hat H\rangle\geq 0$, $\langle\hat H\rangle=0$ when $\langle\hat x\rangle=\langle\hat p\rangle = 0$.
+  \item QM: $\Delta x\cdot \Delta p\geq\hbar$, $\langle\hat H\rangle\geq \frac12\hbar$.
   \end{itemize}
   \begin{columns}
     \column{.5\textwidth}
     \begin{block}{Formal proof.}<2->
-      \[\langle (p+ix)(p-ix)\rangle\geq 0.\]
-      \[\langle p^2\rangle+\langle x^2\rangle\geq -i\langle [x,p]\rangle =\hbar.\]
-      \[\therefore \langle H\rangle\geq \frac\hbar2.\]
+      \[\langle (\hat p+i\hat x)(\hat p-i\hat x)\rangle\geq 0.\]
+      \[\langle\hat p^2\rangle+\langle\hat x^2\rangle\geq -i\left\langle \left[\hat x,\hat p\right]\right\rangle =\hbar.\]
+      \[\therefore \langle\hat H\rangle\geq \frac\hbar2.\]
     \end{block}
     \column{.4\textwidth}
     % \begin{block}{Essential factors}
     Essential factors:
       \begin{itemize}
-      \item<3-> $\langle O^\dagger O\rangle \geq 0.$
+      \item<3-> $\langle\hat O^\dagger\hat O\rangle \geq 0.$
       \item<4-> Commutation relation.
-      \item<5-> Minimize $\langle H\rangle$.
+      \item<5-> Minimize $\langle\hat H\rangle$.
       \end{itemize}
     %\end{block}
   \end{columns}
@@ -213,10 +213,10 @@
     \column{.4\textwidth}
     \begin{block}{Minimization problem}
       \begin{align*}
-        E=\min_{f} \quad &\langle H\rangle,\\
-        \mathrm{s.t.} \quad &\langle O^\dagger O\rangle \geq 0.
+        E=\min_{f} \quad &\langle\hat H\rangle,\\
+        \mathrm{s.t.} \quad &\langle\hat O^\dagger\hat O\rangle \geq 0.
       \end{align*}
-      where $f: O\mapsto\langle O\rangle$.
+      where $f:\hat O\mapsto\langle\hat O\rangle$.
     \end{block}
 
     % \begin{center}
@@ -236,19 +236,19 @@
 \begin{frame}{Truncation and Approximation}
   \begin{block}{Truncation}
     \begin{itemize}
-    \item \textbf{A set of basis:} $O_i, i=1,\ldots,N$; $\mathcal V=\sspan\{O_i\}$.
+    \item \textbf{A set of basis:} $\hat O_i, i=1,\ldots,N$; $\mathcal V=\sspan\{\hat O_i\}$.
     \item Basis are strings of Majorana-fermion operators:
-      $O=\gamma_{i_1}\cdots\gamma_{i_n}$.
-    \item $\mathcal M:=\mathcal V^\dagger\mathcal V$. $\symbfit x\in \mathcal M^\ast$: a functional $O\mapsto \langle O\rangle$.
-    \item $M(\symbfit x)$: a $N\times N$ matrix $M_{ij}:=\langle O_i^\dagger O_j\rangle.$
+      $\hat O=\hat\gamma_{i_1}\cdots\hat\gamma_{i_n}$.
+    \item $\mathcal M:=\mathcal V^\dagger\mathcal V$. $\symbfit x\in \mathcal M^\ast$: a functional $\hat O\mapsto \langle\hat O\rangle$.
+    \item $M(\symbfit x)$: a $N\times N$ matrix $M_{ij}:=\langle\hat O_i^\dagger\hat O_j\rangle.$
     \end{itemize}
   \end{block}
 
   \begin{block}{Symmetry constraints}
     \begin{itemize}
-    \item Continuous symmetry: $\left< [\mathcal Q, O]\right>=0$;
-      in particular, $\left<[H,O]\right>=0$.
-    \item Discrete symmetry: $\left< O^a\right>=0$ unless $a$ is a trivial irrep of $G$.
+    \item Continuous symmetry: $\left< \left[\hat{\mathcal Q},\hat O\right]\right>=0$;
+      in particular, $\left<\left[\hat H,\hat O\right]\right>=0$.
+    \item Discrete symmetry: $\left<\hat O^a\right>=0$ unless $a$ is a trivial irrep of $G$.
     \end{itemize}
   \end{block}
   \[E=\min_{\symbfit x\in\mathcal M^\ast} \symbfit c^T\symbfit x,\quad \mathrm{s.t.} \quad M\succeq0; A\symbfit x=\symbfit b.\]\end{frame}
@@ -284,19 +284,17 @@
   \begin{columns}
     \column{.5\textwidth}
     \begin{itemize}
-    \item Convex optimization: $\min \langle H\rangle$ must lie on the boundary of the feasible set.
-    \item On the boundary, $M$ has null vector(s): $P\in \mathcal V$ s. t. $\langle P^\dagger P\rangle_{\symbfit x^\ast}=0$.
-    \item $\langle \mathrm{GS}|P^\dagger P|\mathrm{GS}\rangle=0$ $\Rightarrow$ $P|\mathrm{GS}\rangle =0$.
-    \item $P$ annihilates $|\mathrm{GS}\rangle$.
+    \item Convex optimization: $\min \langle\hat H\rangle$ must lie on the boundary of the feasible set.
+    \item On the boundary, $M$ has null vector(s): $P\in \mathcal V$ s. t. $\left<\hat P^\dagger\hat P\right>_{\symbfit x^\ast}=0$.
+    \item $\langle \mathrm{GS}|\hat P^\dagger\hat P|\mathrm{GS}\rangle=0$ $\Rightarrow$ $\hat P|\mathrm{GS}\rangle =0$.
+    \item $\hat P$ annihilates $|\mathrm{GS}\rangle$.
     \item Null vectors = GS annihilators, and they are essential to the bootstrap.
-    \item SOS Hamitlonian: $H=\sum_iP_i^\dagger P_i+\lambda$; $E_0\leq\lambda$.
-    The lower-bound exist iff $\exists |\psi\rangle, P_i|\psi\rangle=0$. 
     \end{itemize}
     \column{.5\textwidth}
     \begin{block}{Example: SHO}
       \begin{itemize}
-      \item Bootstrap: $\langle(p+ix)(p-ix)\rangle\geq0 \Rightarrow \langle H\rangle\geq\frac{\hbar}2$.
-      \item Annihilator: $p-ix=a$, $a|0\rangle=0$.
+      \item Bootstrap: $\left<(\hat p+i\hat x)(\hat p-i\hat x)\right>\geq0 \Rightarrow \left<\hat H\right>\geq\frac{\hbar}2$.
+      \item Annihilator: $\hat p-i\hat x=\hat a$, $\hat a|0\rangle=0$.
       \end{itemize}
     \end{block}
     \begin{center}
@@ -306,9 +304,15 @@
   
 \end{frame}
 
-\begin{frame}{Motivation: bootstrap certificate and SOS}
+\begin{frame}{Motivation: Sum-of-Square Hamiltonian}
 \begin{itemize}
-  \item 
+\item Bootstrap certificate as an SoS Hamiltonian (M. B. Hastings)
+  \[\hat H=\sum_\alpha\hat P_\alpha^\dagger \hat P_\alpha+E_0.\]
+\item $E_{\mathrm{GS}}\leq E_0$.
+\item $E_{\mathrm{GS}}\leq E_0$ iff. $\exists |\psi\rangle$, s.t.
+  $\hat P_\alpha|\psi\rangle=0$.
+\item Example: Rokhsar-Kivelson Hamiltonian of quantum dimer models, Haldane pseudopotential, etc.
+\item In reality: the decomposition needs to be improved b/c $\hat P_\alpha$ do not have common annihilated state. 
 \end{itemize}
 \end{frame}
 
@@ -424,7 +428,7 @@
         & \textcolor{white}{1${}^{\text{st}}$}\\
         Convergence & Fast & Slow\\
         Accuracy & High ($<10^{-8}$) & Low ($\sim10^{-6}$)\\
-        Memory & Large ($O(N_{\text{dof}^6})$) & Small\\
+        Memory & Large ($O(N_{\text{dof}}^6)$) & Small\\
         Warm start & Yes & No
       \end{tabular}\end{center}
 
