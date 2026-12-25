@@ -130,7 +130,8 @@
 % - Keep it simple, no one is interested in your street address.
 
 % \date{第六届量子物质新前沿会议, 昆明 2026}
-\date{物理所，2026年10月19日}
+%\date{物理所，2026年10月19日}
+\date{Lunch Seminar, 2026/12/25}
 % - Either use conference name or its abbreviation.
 % - Not really informative to the audience, more for people (including
 %   yourself) who are reading the slides online
@@ -288,6 +289,8 @@
     \item $\langle \mathrm{GS}|P^\dagger P|\mathrm{GS}\rangle=0$ $\Rightarrow$ $P|\mathrm{GS}\rangle =0$.
     \item $P$ annihilates $|\mathrm{GS}\rangle$.
     \item Null vectors = GS annihilators, and they are essential to the bootstrap.
+    \item SOS Hamitlonian: $H=\sum_iP_i^\dagger P_i+\lambda$; $E_0\leq\lambda$.
+    The lower-bound exist iff $\exists |\psi\rangle, P_i|\psi\rangle=0$. 
     \end{itemize}
     \column{.5\textwidth}
     \begin{block}{Example: SHO}
@@ -301,6 +304,12 @@
     \end{center}
   \end{columns}
   
+\end{frame}
+
+\begin{frame}{Motivation: bootstrap certificate and SOS}
+\begin{itemize}
+  \item 
+\end{itemize}
 \end{frame}
 
 \begin{frame}{Null-space guided bootstrap}
@@ -389,6 +398,46 @@
   \end{center}
 \end{frame}
 
+\begin{frame}{Switching to first-order methods}
+  \begin{columns}
+    \column{.6\textwidth}
+    \includegraphics[width=\textwidth]{hubbard2}
+
+    \begin{center}
+    \renewcommand{\arraystretch}{1.3}\rowcolors{2}{black!20}{}
+      \begin{tabular}{ccc}
+        \rowcolor{mbg}\textcolor{white}{$n$}
+        & \textcolor{white}{$L$}
+        & \textcolor{white}{$\Delta E$}\\
+        1   & 10 & 5 × 10${}^{\text{-5}}$ \\
+        1   & 64 & 6 × 10${}^{\text{-4}}$ \\
+        7/8 & 16 & 1 × 10${}^{\text{-4}}$ \\
+        7/8 & 64 & 2 × 10${}^{\text{-3}}$ \\
+      \end{tabular}\end{center}
+
+    \column{.4\textwidth}
+    \begin{center}\tiny
+    \renewcommand{\arraystretch}{1.3}\rowcolors{2}{black!20}{}
+      \begin{tabular}{lcc}
+        \rowcolor{mbg}\textcolor{white}{Order}
+        & \textcolor{white}{2${}^{\text{nd}}$}
+        & \textcolor{white}{1${}^{\text{st}}$}\\
+        Convergence & Fast & Slow\\
+        Accuracy & High ($<10^{-8}$) & Low ($\sim10^{-6}$)\\
+        Memory & Large ($O(N_{\text{dof}^6})$) & Small\\
+        Warm start & Yes & No
+      \end{tabular}\end{center}
+
+    
+    \begin{itemize}
+      \item We switch to 1${}^{\text{st}}$-order method.
+      \item Use warm startup to speed-up iterations.
+      \item $<100$ GB Memory in 2-3 days.
+    \end{itemize}
+
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Certified observables}
     \[\begin{aligned}
         O_\mathrm{lb/ub} = \mathop{\mathrm{min/max}}_{\symbfit{x}} &\quad \symbfit{o}^T\symbfit{x} \\
@@ -396,7 +445,7 @@
     \end{aligned}\]
   \begin{columns}
     \column{.4\textwidth}
-      \includegraphics[width=\columnwidth]{double_occ}
+      \includegraphics[width=\columnwidth]{double_occ2}
     \column{.6\textwidth}
     \begin{itemize}
     \item Energy window + bootstrap => 2-sided bound for any observable.
@@ -408,20 +457,33 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Correlation functions and symmetry breaking}
+  \begin{columns}
+    \column{.5\textwidth}
+    \includegraphics[width=\columnwidth]{szz.pdf}
+    \column{.5\textwidth}
+    \begin{itemize}
+    \item We can certify each data point of the correlation function.
+    \item Need to develop optimal protocol to certify spontaneous symmetry breaking.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
 \section{Conclusion and future directions}
 
 \begin{frame}{Conclusion and future directions}
   The current work:
   \begin{itemize}
   \item[\checkmark] Nullspace-Guided Adaptive (NGA) Bootstrap can sysmetically improve the lower bound.
-  \item[\checkmark] 2-3 orders of magnitude improvement comparing to previous works.
+  \item[\checkmark] 2-3 orders of magnitude improvement, $\sim10^{-3}$ accuracy.
   \item[\checkmark] Favorable scaling w/ the size of $\mathcal V$ and the associated SDP.
   \end{itemize}
   Future directions:
   \begin{itemize}
-  \item[?] The bottleneck is now the SDP solving efficiency and memory consumption: better solver tailored to the Bootstrap problem?\\
-    {\small This work uses the MOSEK optimizer.}
-  \item[?] 2d problems, finite-T, dynamics, ...
+  \item[?] Better solver tailored to the Bootstrap problem?\\
+    {\small GPU, better parallelization?}
+  \item[?] 2d problems, finite-T, dynamics, ...\\
+  {\small 2D $J_1$-$J_2$ model: $5\times 10^{-3}$ error on a $10\times 10$ lattice.}
   \item[?] Use the nullvectors/annihilators to study excited states?
     $P|\psi\rangle=0\Rightarrow \langle\psi|P^\dagger|\psi\rangle=0$.
   \item[?] Use MPO or TPO to represent the operators in the null space?
